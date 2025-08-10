@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MomFlix</title>
+  <style>
+    :root {
+      --primary-color: #e50914; /* Netflix red */
+      --background-color: #141414;
+      --card-bg-color: #222;
+      --text-color: #fff;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+    }
+    header {
+      background-color: #000;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .logo {
+      color: var(--primary-color);
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    nav a {
+      color: var(--text-color);
+      text-decoration: none;
+      margin-left: 20px;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: var(--primary-color);
+    }
+    .main-container {
+      padding: 20px 40px;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      margin-top: 40px;
+    }
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .movie-card {
+      position: relative;
+      background-color: var(--card-bg-color);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .movie-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+    }
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .movie-card h4 {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px;
+      margin: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+      text-align: center;
+      font-size: 1rem;
+    }
+    .details-screen {
+      display: none;
+      padding: 20px;
+      text-align: left;
+    }
+    .details-screen.visible {
+      display: block;
+    }
+    .back-button {
+      background-color: var(--primary-color);
+      color: var(--text-color);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+    .details-content {
+      display: flex;
+      gap: 30px;
+    }
+    .details-content img {
+      width: 300px;
+      height: auto;
+      border-radius: 8px;
+    }
+    .details-info h2 {
+      margin-top: 0;
+    }
+    .video-player {
+      width: 100%;
+      height: 600px; /* Adjust height for a better viewing experience */
+      margin-top: 20px;
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="main-view" class="main-container">
+  <header>
+    <span class="logo">MomFlix</span>
+    <nav>
+      <a href="#featured">Featured</a>
+      <a href="#hindi">Hindi</a>
+      <a href="#english">English</a>
+      <a href="#cartoons">Cartoons</a>
+    </nav>
+  </header>
+
+  <div id="featured">
+    <h3 class="section-title">Featured</h3>
+    <div class="movie-grid" id="featured-grid"></div>
+  </div>
+  
+  <div id="hindi">
+    <h3 class="section-title">Hindi</h3>
+    <div class="movie-grid" id="hindi-grid"></div>
+  </div>
+
+  <div id="english">
+    <h3 class="section-title">English</h3>
+    <div class="movie-grid" id="english-grid"></div>
+  </div>
+
+  <div id="cartoons">
+    <h3 class="section-title">Cartoons</h3>
+    <div class="movie-grid" id="cartoons-grid"></div>
+  </div>
+</div>
+
+<div id="details-view" class="details-screen">
+  <button class="back-button" onclick="showMainView()">← Back to Home</button>
+  <div class="details-content">
+    <img id="details-poster" src="" alt="Movie Poster">
+    <div class="details-info">
+      <h2 id="details-title"></h2>
+      <p id="details-description"></p>
+    </div>
+  </div>
+  <video id="details-video" class="video-player" controls></video>
+</div>
+
+<script>
+  // Data for all movies and shows
+  const contentData = [
+    {
+      id: "hindi1",
+      title: "Movie Hindi 1",
+      category: "hindi",
+      poster: "posters/hindi1.jpg",
+      videoSrc: "videos/hindi1.mp4",
+      description: "A thrilling Hindi movie with an action-packed storyline."
+    },
+    {
+      id: "hindi2",
+      title: "Movie Hindi 2",
+      category: "hindi",
+      poster: "posters/hindi2.jpg",
+      videoSrc: "videos/hindi2.mp4",
+      description: "A touching family drama that explores complex relationships."
+    },
+    {
+      id: "english1",
+      title: "Movie English 1",
+      category: "english",
+      poster: "posters/english1.jpg",
+      videoSrc: "videos/english1.mp4",
+      description: "A Hollywood blockbuster with amazing special effects."
+    },
+    {
+      id: "english2",
+      title: "Movie English 2",
+      category: "english",
+      poster: "posters/english2.jpg",
+      videoSrc: "videos/english2.mp4",
+      description: "An inspiring biographical film about a legendary figure."
+    },
+    {
+      id: "cartoon1",
+      title: "Cartoon 1",
+      category: "cartoons",
+      poster: "posters/cartoon1.jpg",
+      videoSrc: "videos/cartoon1.mp4",
+      description: "A fun and educational cartoon for kids of all ages."
+    },
+    {
+      id: "cartoon2",
+      title: "Cartoon 2",
+      category: "cartoons",
+      poster: "posters/cartoon2.jpg",
+      videoSrc: "videos/cartoon2.mp4",
+      description: "A classic cartoon series with a lovable main character."
+    },
+    {
+      id: "featured1",
+      title: "Featured Show",
+      category: "featured",
+      poster: "posters/featured1.jpg",
+      videoSrc: "videos/featured1.mp4",
+      description: "The most popular show of the week, highly recommended."
+    },
+    {
+      id: "featured2",
+      title: "New Release",
+      category: "featured",
+      poster: "posters/featured2.jpg",
+      videoSrc: "videos/featured2.mp4",
+      description: "A brand new movie you don't want to miss."
+    }
+  ];
+
+  // Function to create a movie card and append it to the correct grid
+  function createMovieCard(movie) {
+    const card = document.createElement("div");
+    card.classList.add("movie-card");
+    card.setAttribute("data-movie-id", movie.id);
+    card.innerHTML = `
+      <img src="${movie.poster}" alt="${movie.title} Poster">
+      <h4>${movie.title}</h4>
+    `;
+    if (movie.id === "english1") {
+  card.addEventListener('click', () => window.open("https://youtu.be/LNjahL0c5IQ", "_blank"));
+} else {
+  card.addEventListener('click', () => showDetails(movie.id));
+}
+return card;
+  }
+
+  // Populate the grids with content from the data array
+  function populateGrids() {
+    const featuredGrid = document.getElementById("featured-grid");
+    const hindiGrid = document.getElementById("hindi-grid");
+    const englishGrid = document.getElementById("english-grid");
+    const cartoonsGrid = document.getElementById("cartoons-grid");
+
+    contentData.forEach(movie => {
+      const card = createMovieCard(movie);
+      if (movie.category === "featured") {
+        featuredGrid.appendChild(card);
+      } else if (movie.category === "hindi") {
+        hindiGrid.appendChild(card);
+      } else if (movie.category === "english") {
+        englishGrid.appendChild(card);
+      } else if (movie.category === "cartoons") {
+        cartoonsGrid.appendChild(card);
+      }
+    });
+  }
+
+  // Function to show the details screen for a movie
+  function showDetails(movieId) {
+    const movie = contentData.find(m => m.id === movieId);
+    if (!movie) return;
+
+    document.getElementById("main-view").style.display = "none";
+    const detailsView = document.getElementById("details-view");
+    detailsView.classList.add("visible");
+
+    document.getElementById("details-poster").src = movie.poster;
+    document.getElementById("details-title").textContent = movie.title;
+    document.getElementById("details-description").textContent = movie.description;
+    document.getElementById("details-video").src = movie.videoSrc;
+  }
+
+  // Function to go back to the main view
+  function showMainView() {
+    document.getElementById("details-view").classList.remove("visible");
+    document.getElementById("main-view").style.display = "block";
+    document.getElementById("details-video").pause(); // Stop video playback
+    document.getElementById("details-video").currentTime = 0; // Reset video to the beginning
+  }
+
+  // Run on page load
+  document.addEventListener('DOMContentLoaded', populateGrids);
+</script>
+
+</body>
+</html>
